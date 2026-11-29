@@ -262,6 +262,13 @@ $('my-bookings-btn').onclick = loadMyBookings;
 $('wizard-next-1').onclick = () => goStep(2);
 $('wizard-prev-2').onclick = () => goStep(1);
 $('wizard-next-2').onclick = () => goStep(3);
+$('wizard-prev-3').onclick = () => goStep(1);
+
+// Ir a cualquier paso haciendo clic en el número de paso
+stepItems.forEach((item, i) => {
+    item.style.cursor = 'pointer';
+    item.onclick = () => goStep(i + 1);
+});
 
 loadServices().then(() => {
     goStep(1);
