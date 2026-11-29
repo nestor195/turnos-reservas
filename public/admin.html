@@ -3,36 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administración - Turnos Online</title>
+    <meta name="color-scheme" content="light">
+    <title>Administración — Turnos Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <h1>Administración de turnos</h1>
-        <p><a href="index.html" style="color:#fff">&larr; Volver al sitio</a></p>
-    </header>
-    <main>
-        <section class="card">
-            <h2>Turnos del día</h2>
-            <div class="row">
-                <input type="password" id="token" placeholder="Clave de administración">
-                <input type="date" id="date">
-                <button id="load" type="button">Ver</button>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-mark">T</span>
+                <div class="brand-text">
+                    <h1 class="brand-title">Administración</h1>
+                    <p class="brand-subtitle">Listado de turnos del día</p>
+                </div>
             </div>
-            <div id="list"></div>
+            <a href="index.html" class="btn btn-secondary" style="margin-left:auto; padding: 0 var(--space-4); height: 36px; font-size: 0.875rem;">&larr; Volver al sitio</a>
+        </div>
+    </header>
+
+    <main class="site-main">
+        <section class="card" aria-labelledby="admin-title">
+            <h2 id="admin-title" class="step-title">
+                <span class="step-number" style="background:transparent;color:var(--color-text-muted);">?</span> Turnos del día
+            </h2>
+            <div class="row">
+                <div class="field row-field">
+                    <label for="token" class="field-label">Clave de administración</label>
+                    <input type="password" id="token" placeholder="Clave de administración" class="field-input">
+                </div>
+                <div class="field row-field">
+                    <label for="date" class="field-label">Fecha</label>
+                    <input type="date" id="date" class="field-input">
+                </div>
+                <button type="button" class="btn btn-primary" id="load">Ver</button>
+            </div>
+            <div id="list" class="bookings-list" aria-live="polite"></div>
         </section>
     </main>
+
+    <footer class="site-footer">
+        <p class="footer-text">
+            Turnos Online &nbsp;·&nbsp; API REST en PHP + MySQL
+        </p>
+    </footer>
+
     <script>
     'use strict';
     const $ = (id) => document.getElementById(id);
     const today = () => new Date().toLocaleDateString('en-CA');
     $('date').value = today();
 
+    async function escHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
     $('load').onclick = async () => {
         const box = $('list');
-        box.innerHTML = 'Cargando...';
+        box.innerHTML = '<div class="hint">Cargando…</div>';
         try {
-            const res = await fetch('/api/admin/bookings?date=' + $('date').value, {
+            const res = await fetch('/api/admin/bookings?date=' + encodeURIComponent($('date').value), {
                 headers: { 'X-Admin-Token': $('token').value },
             });
             const body = await res.json();
@@ -42,25 +76,52 @@
                 box.innerHTML = '<p class="hint">No hay turnos para esa fecha.</p>';
                 return;
             }
-            box.innerHTML = `<table>
-                <tr><th>Hora</th><th>Servicio</th><th>Cliente</th><th>Contacto</th><th>Estado</th></tr>
-                ${rows.map((b) => `<tr>
-                    <td>${b.start_time.slice(0,5)} - ${b.end_time.slice(0,5)}</td>
-                    <td>${b.service}</td>
-                    <td>${b.customer_name}</td>
-                    <td>${b.customer_email}${b.customer_phone ? '<br>' + b.customer_phone : ''}</td>
-                    <td>${b.status === 'confirmed' ? 'Confirmado' : 'Cancelado'}</td>
-                </tr>`).join('')}
-            </table>`;
+            box.innerHTML = rows.map(async (b) => {
+                const name = await escHtml(b.customer_name);
+                const email = await escHtml(b.customer_email);
+                const phone = b.customer_phone ? '<br>' + await escHtml(b.customer_phone) : '';
+                const service = await escHtml(b.service);
+                const status = b.status === 'confirmed' ? 'Confirmado' : 'Cancelado';
+                const statusClass = b.status === 'confirmed' ? 'status-ok' : 'status-cancelled';
+                return `<div class="booking">
+                    <div class="booking-info">
+                        <div style="font-weight:600">${b.start_time.slice(0,5)} &ndash; ${b.end_time.slice(0,5)} hs</div>
+                        <div style="font-size:0.875rem;color:var(--color-text-secondary)">${service}</div>
+                        <div style="font-size:0.875rem;color:var(--color-text-secondary)">${name} ${email}${phone}</div>
+                        <span class="status-badge ${statusClass}">${status}</span>
+                    </div>
+                </div>`;
+            }).then(html => box.innerHTML = html.join(''));
         } catch (e) {
             box.innerHTML = `<div class="alert error">${e.message}</div>`;
         }
     };
 
-    // Demo: permite precargar clave y fecha con ?token=...&date=... (p. ej. para capturas)
     const q = new URLSearchParams(location.search);
     if (q.get('date')) $('date').value = q.get('date');
     if (q.get('token')) { $('token').value = q.get('token'); $('load').click(); }
     </script>
+    <style>
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: auto;
+    }
+    .status-ok {
+        background: #dcfce7;
+        color: #065f46;
+    }
+    .status-cancelled {
+        background: #fecaca;
+        color: #991b1b;
+    }
+    .booking-info { display:flex; align-items:center; gap: var(--space-3); flex:1; min-width:0; }
+    .booking-info > div:first-child { font-size: 0.9375rem; }
+    </style>
 </body>
 </html>

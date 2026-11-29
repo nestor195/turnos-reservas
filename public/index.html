@@ -3,51 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turnos Online - Demo</title>
+    <meta name="color-scheme" content="light">
+    <title>Turnos Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <h1>Turnos Online</h1>
-        <p>Reservá tu turno en 3 pasos · Proyecto demo</p>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-mark">T</span>
+                <div class="brand-text">
+                    <h1 class="brand-title">Turnos Online</h1>
+                    <p class="brand-subtitle">Reservá tu turno en 3 pasos · Proyecto demo</p>
+                </div>
+            </div>
+        </div>
     </header>
 
-    <main>
-        <section class="card">
-            <h2>1. Elegí el servicio</h2>
-            <div id="services" class="services">Cargando servicios...</div>
+    <main class="site-main">
+        <!-- Pestañas principales -->
+        <div class="tabs-wrap">
+            <nav class="tabs" aria-label="Navegación principal">
+                <button class="tab active" id="tab-book" type="button" role="tab" aria-selected="true" aria-controls="panel-book">
+                    <span class="tab-icon">📅</span> Generar turno
+                </button>
+                <button class="tab" id="tab-my" type="button" role="tab" aria-selected="false" aria-controls="panel-my">
+                    <span class="tab-icon">📋</span> Mis turnos
+                </button>
+            </nav>
+        </div>
+
+        <!-- Solapa 1: Generar turno (wizard de 3 pasos) -->
+        <section class="tab-panel active" id="panel-book" role="tabpanel" aria-labelledby="tab-book">
+            <div class="wizard">
+                <ol class="wizard-progress">
+                    <li class="step done" data-step="1">
+                        <span class="step-badge">1</span>
+                        <span class="step-label">Servicio</span>
+                    </li>
+                    <li class="step" data-step="2">
+                        <span class="step-badge">2</span>
+                        <span class="step-label">Fecha y hora</span>
+                    </li>
+                    <li class="step" data-step="3">
+                        <span class="step-badge">3</span>
+                        <span class="step-label">Tus datos</span>
+                    </li>
+                </ol>
+
+                <div class="wizard-steps">
+                    <!-- Paso 1: Servicio -->
+                    <div class="wizard-step current" id="wizard-step-1">
+                        <h2 class="wizard-title">1. Elegí el servicio</h2>
+                        <div id="services" class="services" role="radiogroup" aria-label="Servicios disponibles">Cargando servicios…</div>
+                        <div class="wizard-actions">
+                            <button type="button" class="btn btn-secondary" id="wizard-next-1" disabled>Siguiente</button>
+                        </div>
+                    </div>
+
+                    <!-- Paso 2: Fecha y hora -->
+                    <div class="wizard-step" id="wizard-step-2">
+                        <h2 class="wizard-title">2. Elegí fecha y horario</h2>
+                        <div class="field">
+                            <label for="wizard-date" class="field-label">Fecha del turno</label>
+                            <input type="date" id="wizard-date" class="field-input">
+                        </div>
+                        <div id="wizard-slots" class="slots" role="radiogroup" aria-label="Horarios disponibles"></div>
+                        <div class="wizard-actions">
+                            <button type="button" class="btn btn-secondary" id="wizard-prev-2">Anterior</button>
+                            <button type="button" class="btn btn-primary" id="wizard-next-2" disabled>Siguiente</button>
+                        </div>
+                    </div>
+
+                    <!-- Paso 3: Datos y reserva -->
+                    <div class="wizard-step" id="wizard-step-3">
+                        <h2 class="wizard-title">3. Tus datos</h2>
+                        <form id="booking-form" class="booking-form" novalidate>
+                            <div class="field">
+                                <label for="wizard-name" class="field-label">Nombre y apellido</label>
+                                <input type="text" id="wizard-name" name="name" placeholder="Juan Pérez" required class="field-input" aria-required="true">
+                            </div>
+                            <div class="field">
+                                <label for="wizard-email" class="field-label">Email</label>
+                                <input type="email" id="wizard-email" name="email" placeholder="juan@ejemplo.com" required class="field-input" aria-required="true">
+                            </div>
+                            <div class="field">
+                                <label for="wizard-phone" class="field-label">Teléfono (opcional)</label>
+                                <input type="tel" id="wizard-phone" name="phone" placeholder="+54 9 11 2345-6789" class="field-input">
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="wizard-submit">Reservar turno</button>
+                        </form>
+                        <div id="wizard-result" class="result-wrap" aria-live="polite"></div>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <section class="card">
-            <h2>2. Elegí fecha y horario</h2>
-            <input type="date" id="date">
-            <div id="slots" class="slots"></div>
-        </section>
-
-        <section class="card">
-            <h2>3. Tus datos</h2>
-            <form id="booking-form">
-                <input type="text" id="name" placeholder="Nombre y apellido" required>
-                <input type="email" id="email" placeholder="Email" required>
-                <input type="tel" id="phone" placeholder="Teléfono (opcional)">
-                <button type="submit">Reservar turno</button>
-            </form>
-            <div id="result"></div>
-        </section>
-
-        <section class="card">
-            <h2>Mis turnos</h2>
+        <!-- Solapa 2: Mis turnos -->
+        <section class="tab-panel" id="panel-my" role="tabpanel" aria-labelledby="tab-my">
+            <h2 class="section-title">Mis turnos</h2>
             <p class="hint">Ingresá tu email para ver y cancelar tus próximos turnos.</p>
             <div class="row">
-                <input type="email" id="my-email" placeholder="Email">
-                <button id="my-bookings-btn" type="button">Ver mis turnos</button>
+                <div class="field row-field">
+                    <label for="my-email" class="visually-hidden">Email</label>
+                    <input type="email" id="my-email" placeholder="tu@email.com" class="field-input">
+                </div>
+                <button type="button" class="btn btn-primary" id="my-bookings-btn">Ver mis turnos</button>
             </div>
-            <div id="my-bookings"></div>
+            <div id="my-bookings" class="bookings-list" aria-live="polite"></div>
         </section>
     </main>
 
-    <footer>
-        <a href="admin.html">Administración</a> · API REST en PHP + MySQL · Front en JavaScript vanilla
+    <footer class="site-footer">
+        <p class="footer-text">
+            <a href="admin.html" class="footer-link">Administración</a>
+            &nbsp;·&nbsp; API REST en PHP + MySQL &nbsp;·&nbsp; Front en JavaScript vanilla
+        </p>
     </footer>
 
     <script src="app.js"></script>

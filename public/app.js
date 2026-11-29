@@ -1,10 +1,13 @@
-/* Turnos Online - front en JavaScript vanilla */
+/* Turnos Online - front en JavaScript vanilla (Wizard + 2 solapas) */
 'use strict';
 
-const state = { service: null, date: null, time: null };
+const state = { service: null, date: null, time: null, step: 1 };
 
 const $ = (id) => document.getElementById(id);
 
+/* ==========================================================================
+   API
+   ========================================================================== */
 async function api(path, options = {}) {
     const res = await fetch(path, {
         headers: { 'Content-Type': 'application/json' },
@@ -15,7 +18,62 @@ async function api(path, options = {}) {
     return body.data;
 }
 
-/* --- Paso 1: servicios --- */
+/* ==========================================================================
+   Pestañas (tabs)
+   ========================================================================== */
+function showTab(name) {
+    const tabBook = $('tab-book');
+    const tabMy = $('tab-my');
+    const panelBook = $('panel-book');
+    const panelMy = $('panel-my');
+    if (name === 'book') {
+        tabBook.classList.add('active');
+        tabBook.setAttribute('aria-selected', 'true');
+        tabMy.classList.remove('active');
+        tabMy.setAttribute('aria-selected', 'false');
+        panelBook.classList.add('active');
+        panelMy.classList.remove('active');
+    } else {
+        tabMy.classList.add('active');
+        tabMy.setAttribute('aria-selected', 'true');
+        tabBook.classList.remove('active');
+        tabBook.setAttribute('aria-selected', 'false');
+        panelMy.classList.add('active');
+        panelBook.classList.remove('active');
+    }
+}
+
+$('tab-book').onclick = () => showTab('book');
+$('tab-my').onclick = () => showTab('my');
+
+/* ==========================================================================
+   Wizard
+   ========================================================================== */
+const stepEls = ['wizard-step-1', 'wizard-step-2', 'wizard-step-3'];
+const stepItems = document.querySelectorAll('.wizard-progress .step');
+
+function goStep(n) {
+    state.step = n;
+    stepEls.forEach((s, i) => {
+        $(s).classList.toggle('current', i === n - 1);
+    });
+    stepItems.forEach((item, i) => {
+        const num = i + 1;
+        item.classList.toggle('done', num < n);
+        item.classList.toggle('active', num === n);
+    });
+    updateStepUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepUI() {
+    $('wizard-next-1').disabled = !state.service;
+    $('wizard-next-2').disabled = !state.date || !state.time;
+}
+
+/* ==========================================================================
+   Paso 1: Servicios
+   ========================================================================== */
 async function loadServices() {
     const box = $('services');
     try {
@@ -26,18 +84,25 @@ async function loadServices() {
             const el = document.createElement('div');
             el.className = 'service';
             el.innerHTML = `
-                <div>
-                    <strong>${esc(s.name)}</strong>
-                    <small>${esc(s.description || '')} · ${s.duration_minutes} min</small>
+                <div class="service-info">
+                    <span class="service-name">${esc(s.name)}</span>
+                    <span class="service-meta">${esc(s.description || '')} · ${s.duration_minutes} min</span>
                 </div>
-                <span class="price">$ ${Number(s.price).toLocaleString('es-AR')}</span>`;
+                <span class="price">$ ${Number(s.price).toLocaleString('es-AR')}</span>
+                <span class="service-selected-check">✓</span>
+            `;
             el.onclick = () => {
                 state.service = s;
                 document.querySelectorAll('.service').forEach((x) => x.classList.remove('selected'));
                 el.classList.add('selected');
+                updateStepUI();
                 loadSlots();
+                goStep(2);
             };
-            if (i === 0) el.classList.add('selected');
+            if (i === 0) {
+                el.classList.add('selected');
+                loadSlots();
+            }
             box.appendChild(el);
         });
     } catch (e) {
@@ -45,17 +110,19 @@ async function loadServices() {
     }
 }
 
-/* --- Paso 2: fecha y horarios --- */
+/* ==========================================================================
+   Paso 2: Fecha y horarios
+   ========================================================================== */
 function today() {
     return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
 }
 
 async function loadSlots() {
-    const box = $('slots');
+    const box = $('wizard-slots');
     box.innerHTML = '';
     state.time = null;
     if (!state.service || !state.date) return;
-    box.textContent = 'Cargando horarios...';
+    box.textContent = 'Cargando horarios…';
     try {
         const data = await api(`/api/availability?service_id=${state.service.id}&date=${state.date}`);
         box.innerHTML = '';
@@ -73,6 +140,7 @@ async function loadSlots() {
                 state.time = slot.time;
                 document.querySelectorAll('.slot').forEach((x) => x.classList.remove('selected'));
                 b.classList.add('selected');
+                updateStepUI();
             };
             box.appendChild(b);
         });
@@ -81,10 +149,12 @@ async function loadSlots() {
     }
 }
 
-/* --- Paso 3: reservar --- */
+/* ==========================================================================
+   Paso 3: Reservar
+   ========================================================================== */
 async function book(ev) {
     ev.preventDefault();
-    const out = $('result');
+    const out = $('wizard-result');
     if (!state.service || !state.date || !state.time) {
         out.innerHTML = '<div class="alert error">Elegí servicio, fecha y horario antes de reservar.</div>';
         return;
@@ -96,9 +166,9 @@ async function book(ev) {
                 service_id: state.service.id,
                 date: state.date,
                 time: state.time,
-                name: $('name').value,
-                email: $('email').value,
-                phone: $('phone').value,
+                name: $('wizard-name').value,
+                email: $('wizard-email').value,
+                phone: $('wizard-phone').value,
             }),
         });
         out.innerHTML = `
@@ -114,7 +184,9 @@ async function book(ev) {
     }
 }
 
-/* --- Mis turnos: consulta y cancelación --- */
+/* ==========================================================================
+   Mis turnos (solapa 2)
+   ========================================================================== */
 async function loadMyBookings() {
     const box = $('my-bookings');
     const email = $('my-email').value.trim();
@@ -130,11 +202,17 @@ async function loadMyBookings() {
             const el = document.createElement('div');
             el.className = 'booking' + (b.status === 'cancelled' ? ' cancelled' : '');
             el.innerHTML = `
-                <span>${b.booking_date} ${b.start_time.slice(0, 5)} hs · ${esc(b.service)}
-                ${b.status === 'cancelled' ? '· <em>cancelado</em>' : ''}</span>`;
+                <div class="booking-info">
+                    <span>${b.booking_date} ${b.start_time.slice(0, 5)} hs · ${esc(b.service)}
+                    ${b.status === 'cancelled' ? '· <em>cancelado</em>' : ''}</span>
+                </div>
+            `;
             if (b.status === 'confirmed') {
                 const btn = document.createElement('button');
                 btn.textContent = 'Cancelar';
+                btn.className = 'btn btn-secondary';
+                btn.style.padding = '0.35rem 0.8rem';
+                btn.style.fontSize = '0.875rem';
                 btn.onclick = async () => {
                     if (!confirm('¿Cancelar este turno?')) return;
                     try {
@@ -157,16 +235,35 @@ async function loadMyBookings() {
     }
 }
 
+/* ==========================================================================
+   Utilidades
+   ========================================================================== */
 function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/* --- init --- */
-$('date').min = today();
-$('date').value = today();
-$('date').onchange = () => { state.date = $('date').value; loadSlots(); };
+/* ==========================================================================
+   Inicialización
+   ========================================================================== */
+$('wizard-date').min = today();
+$('wizard-date').value = today();
 state.date = today();
+$('wizard-date').onchange = () => {
+    state.date = $('wizard-date').value;
+    loadSlots();
+    updateStepUI();
+};
+
 $('booking-form').onsubmit = book;
 $('my-bookings-btn').onclick = loadMyBookings;
-loadServices().then(loadSlots);
+
+// Botones de navegación del wizard
+$('wizard-next-1').onclick = () => goStep(2);
+$('wizard-prev-2').onclick = () => goStep(1);
+$('wizard-next-2').onclick = () => goStep(3);
+
+loadServices().then(() => {
+    goStep(1);
+    updateStepUI();
+});
