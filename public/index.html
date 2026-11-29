@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turnos Online - Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Turnos Online</h1>
+        <p>Reservá tu turno en 3 pasos · Proyecto demo</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>1. Elegí el servicio</h2>
+            <div id="services" class="services">Cargando servicios...</div>
+        </section>
+
+        <section class="card">
+            <h2>2. Elegí fecha y horario</h2>
+            <input type="date" id="date">
+            <div id="slots" class="slots"></div>
+        </section>
+
+        <section class="card">
+            <h2>3. Tus datos</h2>
+            <form id="booking-form">
+                <input type="text" id="name" placeholder="Nombre y apellido" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="tel" id="phone" placeholder="Teléfono (opcional)">
+                <button type="submit">Reservar turno</button>
+            </form>
+            <div id="result"></div>
+        </section>
+
+        <section class="card">
+            <h2>Mis turnos</h2>
+            <p class="hint">Ingresá tu email para ver y cancelar tus próximos turnos.</p>
+            <div class="row">
+                <input type="email" id="my-email" placeholder="Email">
+                <button id="my-bookings-btn" type="button">Ver mis turnos</button>
+            </div>
+            <div id="my-bookings"></div>
+        </section>
+    </main>
+
+    <footer>
+        <a href="admin.html">Administración</a> · API REST en PHP + MySQL · Front en JavaScript vanilla
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
