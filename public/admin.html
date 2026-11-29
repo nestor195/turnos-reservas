@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Turnos Online</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Administración de turnos</h1>
+        <p><a href="index.html" style="color:#fff">&larr; Volver al sitio</a></p>
+    </header>
+    <main>
+        <section class="card">
+            <h2>Turnos del día</h2>
+            <div class="row">
+                <input type="password" id="token" placeholder="Clave de administración">
+                <input type="date" id="date">
+                <button id="load" type="button">Ver</button>
+            </div>
+            <div id="list"></div>
+        </section>
+    </main>
+    <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const today = () => new Date().toLocaleDateString('en-CA');
+    $('date').value = today();
+
+    $('load').onclick = async () => {
+        const box = $('list');
+        box.innerHTML = 'Cargando...';
+        try {
+            const res = await fetch('/api/admin/bookings?date=' + $('date').value, {
+                headers: { 'X-Admin-Token': $('token').value },
+            });
+            const body = await res.json();
+            if (!body.ok) throw new Error(body.error);
+            const rows = body.data.bookings;
+            if (rows.length === 0) {
+                box.innerHTML = '<p class="hint">No hay turnos para esa fecha.</p>';
+                return;
+            }
+            box.innerHTML = `<table>
+                <tr><th>Hora</th><th>Servicio</th><th>Cliente</th><th>Contacto</th><th>Estado</th></tr>
+                ${rows.map((b) => `<tr>
+                    <td>${b.start_time.slice(0,5)} - ${b.end_time.slice(0,5)}</td>
+                    <td>${b.service}</td>
+                    <td>${b.customer_name}</td>
+                    <td>${b.customer_email}${b.customer_phone ? '<br>' + b.customer_phone : ''}</td>
+                    <td>${b.status === 'confirmed' ? 'Confirmado' : 'Cancelado'}</td>
+                </tr>`).join('')}
+            </table>`;
+        } catch (e) {
+            box.innerHTML = `<div class="alert error">${e.message}</div>`;
+        }
+    };
+
+    // Demo: permite precargar clave y fecha con ?token=...&date=... (p. ej. para capturas)
+    const q = new URLSearchParams(location.search);
+    if (q.get('date')) $('date').value = q.get('date');
+    if (q.get('token')) { $('token').value = q.get('token'); $('load').click(); }
+    </script>
+</body>
+</html>
