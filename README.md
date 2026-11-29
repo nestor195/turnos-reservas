@@ -111,9 +111,9 @@ Respuesta `201`:
 
 ## Capturas
 
-| Front del cliente | Administración |
-|---|---|
-| ![Front](screenshots/front.png) | ![Admin](screenshots/admin.png) |
+| Front del cliente | Mis turnos | Administración |
+|---|---|---|
+| ![Front](screenshots/front.png) | ![Mis turnos](screenshots/turnos.png) | ![Admin](screenshots/admin.png) |
 
 ## Licencia
 
