@@ -109,11 +109,6 @@ Respuesta `201`:
 - Todas las consultas usan sentencias preparadas (PDO) y se valida toda la
   entrada del cliente.
 
-## Capturas
-
-| Front del cliente | Administración |
-|---|---|
-| ![Front](screenshots/front.png) | ![Admin](screenshots/admin.png) |
 
 ## Licencia
 
