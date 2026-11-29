@@ -76,7 +76,7 @@
                 box.innerHTML = '<p class="hint">No hay turnos para esa fecha.</p>';
                 return;
             }
-            box.innerHTML = rows.map(async (b) => {
+            Promise.all(rows.map(async (b) => {
                 const name = await escHtml(b.customer_name);
                 const email = await escHtml(b.customer_email);
                 const phone = b.customer_phone ? '<br>' + await escHtml(b.customer_phone) : '';
@@ -91,7 +91,7 @@
                         <span class="status-badge ${statusClass}">${status}</span>
                     </div>
                 </div>`;
-            }).then(html => box.innerHTML = html.join(''));
+            })).then(html => box.innerHTML = html.join(''));
         } catch (e) {
             box.innerHTML = `<div class="alert error">${e.message}</div>`;
         }
