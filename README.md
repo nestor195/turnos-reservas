@@ -8,6 +8,10 @@ su turno con un código. Incluye un listado básico de administración.
 > Proyecto demo construido como pieza de portfolio. No es un producto en
 > producción ni contiene código de terceros / clientes.
 
+**Demo online:** [turnos-reservas.great-site.net](https://turnos-reservas.great-site.net) —
+PHP + MySQL corriendo en un hosting gratuito. Los datos que cargues quedan
+guardados, así que no uses datos personales reales.
+
 ## Stack
 
 - **PHP 8+** (sin framework), PDO con consultas preparadas
