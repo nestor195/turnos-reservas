@@ -827,3 +827,14 @@ a:hover {
         scroll-behavior: auto !important;
     }
 }
+
+/* Aviso de demo (solo en la versión publicada) */
+.demo-bar {
+    background: #fff8e1;
+    border-bottom: 1px solid #efe0b0;
+    color: #5f4b16;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    padding: 8px 14px;
+    text-align: center;
+}
